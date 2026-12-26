@@ -39,7 +39,7 @@ jobs:
         run: docker build -t net-tls-probe:${{ github.sha }} .
 
       - name: Scan Docker image for HIGH/CRITICAL CVEs with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.35.0
         with:
           image-ref: net-tls-probe:${{ github.sha }}
           format: "table"
