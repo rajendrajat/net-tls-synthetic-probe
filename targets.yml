@@ -1,0 +1,9 @@
+targets:
+  - name: github
+    url: https://github.com
+  - name: google
+    url: https://google.com
+  - name: expired-ssl-demo
+    url: https://expired.badssl.com
+  - name: http-404-demo
+    url: https://github.com/nonexistent-probe-test-404

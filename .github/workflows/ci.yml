@@ -1,0 +1,48 @@
+name: CI & DevSecOps Pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-and-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m pytest -v
+
+      - name: Terraform format and syntax check
+        uses: hashicorp/setup-terraform@v3
+      - run: |
+          cd infra
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+
+      - name: Build Docker image
+        run: docker build -t net-tls-probe:${{ github.sha }} .
+
+      - name: Scan Docker image for HIGH/CRITICAL CVEs with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: net-tls-probe:${{ github.sha }}
+          format: "table"
+          exit-code: "0"
+          ignore-unfixed: true
+          severity: "CRITICAL,HIGH"
